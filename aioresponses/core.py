@@ -115,18 +115,14 @@ class RequestMatch(object):
         self.callback = callback
 
     def match_str(self, url: URL) -> bool:
-        return self.url_or_pattern == url
+        pass
 
     def match_regexp(self, url: URL) -> bool:
         # This method is used if and only if self.url_or_pattern is a pattern.
-        return bool(
-            self.url_or_pattern.match(str(url))  # type:ignore[union-attr]
-        )
+        pass
 
     def match(self, method: str, url: URL) -> bool:
-        if self.method != method.lower():
-            return False
-        return self.match_func(url)
+        pass
 
     def _build_raw_headers(self, headers: Mapping[str, str]) -> Tuple:
         """
@@ -134,25 +130,11 @@ class RequestMatch(object):
 
         Mimics the format of ClientResponse.
         """
-        raw_headers = []
-        for k, v in headers.items():
-            raw_headers.append((k.encode('utf8'), v.encode('utf8')))
-        return tuple(raw_headers)
+        pass
 
     def _prepare_request_headers(self, headers: Optional[typedefs.LooseHeaders]) -> "CIMultiDict[str]":
         """Convert headers from aiohttp _request method to CIMultiDict. Copy-pasted from aiohttp.client"""
-        result = CIMultiDict()
-        if headers:
-            if not isinstance(headers, (MultiDictProxy, MultiDict)):
-                headers = CIMultiDict(headers)
-            added_names: Set[str] = set()
-            for key, value in headers.items():
-                if key in added_names:
-                    result.add(key, value)
-                else:
-                    result[key] = value
-                    added_names.add(key)
-        return result
+        pass
 
     def _build_response(self, url: 'Union[URL, str]',
                         method: str = hdrs.METH_GET,
@@ -164,79 +146,12 @@ class RequestMatch(object):
                         headers: Optional[CIMultiDict] = None,
                         response_class: Optional[Type[ClientResponse]] = None,
                         reason: Optional[str] = None) -> ClientResponse:
-        if response_class is None:
-            response_class = ClientResponse
-        if payload is not None:
-            body = json.dumps(payload)
-        if not isinstance(body, bytes):
-            body = str.encode(body)
-        if request_headers is None:
-            request_headers = CIMultiDict()
-        loop = Mock()
-        loop.get_debug = Mock()
-        loop.get_debug.return_value = True
-        kwargs: Dict[str, Any] = {}
-        kwargs['request_info'] = RequestInfo(
-            url=url,
-            method=method,
-            headers=CIMultiDictProxy(self._prepare_request_headers(request_headers)),
-            real_url=url
-        )
-        kwargs['writer'] = None
-        kwargs['continue100'] = None
-        kwargs['timer'] = TimerNoop()
-        kwargs['traces'] = []
-        kwargs['loop'] = loop
-        kwargs['session'] = None
-
-        # We need to initialize headers manually
-        _headers = CIMultiDict({hdrs.CONTENT_TYPE: content_type})
-        if headers:
-            _headers.update(headers)
-        raw_headers = self._build_raw_headers(_headers)
-        resp = response_class(method, url, **kwargs)
-
-        for hdr in _headers.getall(hdrs.SET_COOKIE, ()):
-            resp.cookies.load(hdr)
-
-        # Reified attributes
-        resp._headers = _headers
-        resp._raw_headers = raw_headers
-
-        resp.status = status
-        resp.reason = reason
-        resp.content = stream_reader_factory(loop)
-        resp.content.feed_data(body)
-        resp.content.feed_eof()
-        return resp
+        pass
 
     async def build_response(
         self, url: URL, **kwargs: Any
     ) -> 'Union[ClientResponse, Exception]':
-        if callable(self.callback):
-            if inspect.iscoroutinefunction(self.callback):
-                result = await self.callback(url, **kwargs)
-            else:
-                result = self.callback(url, **kwargs)
-        else:
-            result = None
-
-        if self.exception is not None:
-            return self.exception
-
-        result = self if result is None else result
-        resp = self._build_response(
-            url=url,
-            method=result.method,
-            request_headers=kwargs.get("headers"),
-            status=result.status,
-            body=result.body,
-            content_type=result.content_type,
-            payload=result.payload,
-            headers=result.headers,
-            response_class=result.response_class,
-            reason=result.reason)
-        return resp
+        pass
 
     def __repr__(self) -> str:
         return f"RequestMatch('{self.url_or_pattern}')"
@@ -271,62 +186,47 @@ class aioresponses(object):
 
     def __call__(self, f: _FuncT) -> _FuncT:
         def _pack_arguments(ctx, *args, **kwargs) -> Tuple[Tuple, Dict]:
-            if self._param:
-                kwargs[self._param] = ctx
-            else:
-                args += (ctx,)
-            return args, kwargs
+            pass
 
         if inspect.iscoroutinefunction(f):
             @wraps(f)
             async def wrapped(*args, **kwargs):
-                with self as ctx:
-                    args, kwargs = _pack_arguments(ctx, *args, **kwargs)
-                    return await f(*args, **kwargs)
+                pass
         else:
             @wraps(f)
             def wrapped(*args, **kwargs):
-                with self as ctx:
-                    args, kwargs = _pack_arguments(ctx, *args, **kwargs)
-                    return f(*args, **kwargs)
+                pass
         return cast(_FuncT, wrapped)
 
     def clear(self) -> None:
-        self._responses.clear()
-        self._matches.clear()
+        pass
 
     def start(self) -> None:
-        self._responses = []
-        self._matches = {}
-        self.patcher.start()
-        self.patcher.return_value = self._request_mock
+        pass
 
     def stop(self) -> None:
-        for response in self._responses:
-            response.close()
-        self.patcher.stop()
-        self.clear()
+        pass
 
     def head(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_HEAD, **kwargs)
+        pass
 
     def get(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_GET, **kwargs)
+        pass
 
     def post(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_POST, **kwargs)
+        pass
 
     def put(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_PUT, **kwargs)
+        pass
 
     def patch(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
         self.add(url, method=hdrs.METH_PATCH, **kwargs)
 
     def delete(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_DELETE, **kwargs)
+        pass
 
     def options(self, url: 'Union[URL, str, Pattern]', **kwargs: Any) -> None:
-        self.add(url, method=hdrs.METH_OPTIONS, **kwargs)
+        pass
 
     def add(self, url: 'Union[URL, str, Pattern]', method: str = hdrs.METH_GET,
             status: int = 200,
@@ -358,50 +258,22 @@ class aioresponses(object):
         ))
 
     def _format_call_signature(self, *args, **kwargs) -> str:
-        message = '%s(%%s)' % self.__class__.__name__ or 'mock'
-        formatted_args = ''
-        args_string = ', '.join([repr(arg) for arg in args])
-        kwargs_string = ', '.join([
-            '%s=%r' % (key, value) for key, value in kwargs.items()
-        ])
-        if args_string:
-            formatted_args = args_string
-        if kwargs_string:
-            if formatted_args:
-                formatted_args += ', '
-            formatted_args += kwargs_string
-
-        return message % formatted_args
+        pass
 
     def assert_not_called(self):
         """assert that the mock was never called.
         """
-        if len(self.requests) != 0:
-            msg = ("Expected '%s' to not have been called. Called %s times."
-                   % (self.__class__.__name__,
-                      len(self._responses)))
-            raise AssertionError(msg)
+        pass
 
     def assert_called(self):
         """assert that the mock was called at least once.
         """
-        if len(self.requests) == 0:
-            msg = ("Expected '%s' to have been called."
-                   % (self.__class__.__name__,))
-            raise AssertionError(msg)
+        pass
 
     def assert_called_once(self):
         """assert that the mock was called only once.
         """
-        call_count = len(self.requests)
-        if call_count == 1:
-            call_count = len(list(self.requests.values())[0])
-        if not call_count == 1:
-            msg = ("Expected '%s' to have been called once. Called %s times."
-                   % (self.__class__.__name__,
-                      call_count))
-
-            raise AssertionError(msg)
+        pass
 
     def assert_called_with(self, url: 'Union[URL, str, Pattern]',
                            method: str = hdrs.METH_GET,
@@ -409,25 +281,7 @@ class aioresponses(object):
                            *args: Any,
                            **kwargs: Any):
         """Assert that the last call was made with the specified arguments."""
-
-        url = normalize_url(merge_params(url, kwargs.get('params')))
-        method = method.upper()
-        key = (method, url)
-
-        if not self.requests.get(key):
-            raise AssertionError(f'{self._format_call_signature(url, method=method, *args, **kwargs)} call not found')
-
-        actual = self.requests[key][-1]
-        expected = self._build_request_call(method, *args, **kwargs)
-
-        if args_to_match is not None:
-            raise_error = any(
-                arg not in actual.kwargs or actual.kwargs[arg] != expected.kwargs[arg] for arg in args_to_match)
-        else:
-            raise_error = actual != expected
-
-        if raise_error:
-            raise AssertionError(f'{self._format_call_signature(actual)} != {self._format_call_signature(expected)}')
+        pass
 
     def assert_any_call(self, url: 'Union[URL, str, Pattern]',
                         method: str = hdrs.METH_GET,
@@ -437,37 +291,17 @@ class aioresponses(object):
         The assert passes if the mock has *ever* been called, unlike
         `assert_called_with` and `assert_called_once_with` that only pass if
         the call is the most recent one."""
-        url = normalize_url(merge_params(url, kwargs.get('params')))
-        method = method.upper()
-        key = (method, url)
-
-        try:
-            self.requests[key]
-        except KeyError:
-            expected_string = self._format_call_signature(
-                url, method=method, *args, **kwargs
-            )
-            raise AssertionError(
-                '%s call not found' % expected_string
-            )
+        pass
 
     def assert_called_once_with(self, *args: Any, **kwargs: Any):
         """assert that the mock was called once with the specified arguments.
         Raises an AssertionError if the args and keyword args passed in are
         different to the only call to the mock."""
-        self.assert_called_once()
-        self.assert_called_with(*args, **kwargs)
+        pass
 
     @staticmethod
     def is_exception(resp_or_exc: Union[ClientResponse, Exception]) -> bool:
-        if inspect.isclass(resp_or_exc):
-            parent_classes = set(inspect.getmro(resp_or_exc))
-            if {Exception, BaseException} & parent_classes:
-                return True
-        else:
-            if isinstance(resp_or_exc, (Exception, BaseException)):
-                return True
-        return False
+        pass
 
     async def match(
         self, method: str,
@@ -475,129 +309,18 @@ class aioresponses(object):
         allow_redirects: bool = True,
         **kwargs: Any
     ) -> Optional['ClientResponse']:
-        history = []
-        while True:
-            for key, matcher in self._matches.items():
-                if matcher.match(method, url):
-                    response_or_exc = await matcher.build_response(
-                        url, allow_redirects=allow_redirects, **kwargs
-                    )
-                    break
-            else:
-                return None
-
-            if isinstance(matcher.repeat, bool):
-                if not matcher.repeat:
-                    del self._matches[key]
-            else:
-                if matcher.repeat == 1:
-                    del self._matches[key]
-                matcher.repeat -= 1
-
-            if self.is_exception(response_or_exc):
-                raise response_or_exc
-            # If response_or_exc was an exception, it would have been raised.
-            # At this point we can be sure it's a ClientResponse
-            response: ClientResponse
-            response = response_or_exc  # type:ignore[assignment]
-            is_redirect = response.status in (301, 302, 303, 307, 308)
-            if is_redirect and allow_redirects:
-                if hdrs.LOCATION not in response.headers:
-                    break
-                history.append(response)
-                redirect_url = URL(response.headers[hdrs.LOCATION])
-                if redirect_url.is_absolute():
-                    url = redirect_url
-                else:
-                    url = url.join(redirect_url)
-                method = 'get'
-                continue
-            else:
-                break
-
-        response._history = tuple(history)
-        return response
+        pass
 
     async def _request_mock(self, orig_self: ClientSession,
                             method: str, url: 'Union[URL, str]',
                             *args: Tuple,
                             **kwargs: Any) -> 'ClientResponse':
         """Return mocked response object or raise connection error."""
-        data = kwargs.get('data', None)
-        if data is not None and hasattr(data, "__aiter__"):
-            chunks = []
-            async for chunk in data:
-                chunks.append(chunk)
-            kwargs['data'] = b"".join(chunks)
-
-        if orig_self.closed:
-            raise RuntimeError('Session is closed')
-
-        if AIOHTTP_VERSION >= Version('3.8.0'):
-            # Join url with ClientSession._base_url
-            url = orig_self._build_url(url)
-            url_origin = str(url)
-            # Combine ClientSession headers with passed headers
-            if orig_self.headers:
-                kwargs["headers"] = orig_self._prepare_headers(kwargs.get("headers"))
-        else:
-            url_origin = url
-
-        url = normalize_url(merge_params(url, kwargs.get('params')))
-        url_str = str(url)
-        for prefix in self._passthrough:
-            if url_str.startswith(prefix):
-                return (await self.patcher.temp_original(
-                    orig_self, method, url_origin, *args, **kwargs
-                ))
-
-        key = (method, url)
-        self.requests.setdefault(key, [])
-        request_call = self._build_request_call(method, *args, **kwargs)
-        self.requests[key].append(request_call)
-
-        response = await self.match(method, url, **kwargs)
-
-        if response is None:
-            if self.passthrough_unmatched:
-                return (await self.patcher.temp_original(
-                    orig_self, method, url_origin, *args, **kwargs
-                ))
-            raise ClientConnectionError(
-                'Connection refused: {} {}'.format(method, url)
-            )
-        self._responses.append(response)
-
-        # Automatically call response.raise_for_status() on a request if the
-        # request was initialized with raise_for_status=True. Also call
-        # response.raise_for_status() if the client session was initialized
-        # with raise_for_status=True, unless the request was called with
-        # raise_for_status=False.
-        raise_for_status = kwargs.get('raise_for_status')
-        if raise_for_status is None:
-            raise_for_status = getattr(
-                orig_self, '_raise_for_status', False
-            )
-
-        if callable(raise_for_status):
-            await raise_for_status(response)
-        elif raise_for_status:
-            response.raise_for_status()
-
-        return response
+        pass
 
     def _build_request_call(self, method: str = hdrs.METH_GET,
                             *args: Any,
                             allow_redirects: bool = True,
                             **kwargs: Any):
         """Return request call."""
-        kwargs.setdefault('allow_redirects', allow_redirects)
-        if method == 'POST':
-            kwargs.setdefault('data', None)
-
-        try:
-            kwargs_copy = copy.deepcopy(kwargs)
-        except (TypeError, ValueError):
-            # Handle the fact that some values cannot be deep copied
-            kwargs_copy = kwargs
-        return RequestCall(args, kwargs_copy)
+        pass
