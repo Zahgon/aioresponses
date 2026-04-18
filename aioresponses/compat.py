@@ -14,35 +14,25 @@ AIOHTTP_VERSION = Version(aiohttp_version)
 
 
 def stream_reader_factory(  # noqa
-    loop: 'Optional[asyncio.AbstractEventLoop]' = None
+    loop: "Optional[asyncio.AbstractEventLoop]" = None,
 ) -> StreamReader:
-    protocol = ResponseHandler(loop=loop)
-    return StreamReader(protocol, limit=2 ** 16, loop=loop)
+    pass
 
 
-def merge_params(
-    url: 'Union[URL, str]',
-    params: Optional[Dict] = None
-) -> 'URL':
-    url = URL(url)
-    if params:
-        query_params = MultiDict(url.query)
-        query_params.extend(url.with_query(params).query)
-        return url.with_query(query_params)
-    return url
+def merge_params(url: "Union[URL, str]", params: Optional[Dict] = None) -> "URL":
+    pass
 
 
-def normalize_url(url: 'Union[URL, str]') -> 'URL':
+def normalize_url(url: "Union[URL, str]") -> "URL":
     """Normalize url to make comparisons."""
-    url = URL(url)
-    return url.with_query(sorted(url.query.items()))
+    pass
 
 
 __all__ = [
-    'URL',
-    'Pattern',
-    'AIOHTTP_VERSION',
-    'merge_params',
-    'stream_reader_factory',
-    'normalize_url',
+    "URL",
+    "Pattern",
+    "AIOHTTP_VERSION",
+    "merge_params",
+    "stream_reader_factory",
+    "normalize_url",
 ]
